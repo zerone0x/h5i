@@ -2852,6 +2852,24 @@ instructions; agents are told to evaluate and decide.
 
 ---
 
+## h5i doctor
+
+`h5i doctor` validates the repository's h5i sidecar storage and refs. Use it when
+an h5i checkout looks inconsistent, sidecar metadata is missing, or you want a
+machine-readable health report for recovery tooling.
+
+| Command | Description |
+|---------|-------------|
+| `h5i doctor` | Inspect `.git/.h5i` sidecar storage, schema metadata, and h5i refs, then print a human-readable health report. |
+| `h5i doctor --repair` | Create missing sidecar directories and schema metadata that can be safely recreated. |
+| `h5i doctor --export <DIR>` | Export a recovery copy of `.git/.h5i` plus a refs manifest into `<DIR>` for offline inspection or support. |
+| `h5i doctor --json` | Emit the raw structured report for scripts instead of the pretty report. |
+
+`h5i doctor` is a top-level repository health check. For per-environment
+readiness, use `h5i env doctor <name>`.
+
+---
+
 ## h5i env
 
 An **environment** is a Git-addressed, policy-confined, fully-observed unit of
