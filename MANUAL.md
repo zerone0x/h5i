@@ -75,6 +75,7 @@ emits `--json` is safe to consume from a script or another agent.)
 - [Migration Cheat Sheet](#migration-cheat-sheet)
 - [Core commands](#core-commands)
   - [h5i init](#h5i-init)
+  - [h5i doctor](#h5i-doctor)
   - [h5i resolve](#h5i-resolve)
 - [h5i capture](#h5i-capture)
   - [h5i capture commit](#h5i-capture-commit)
@@ -270,6 +271,34 @@ cd your-project
 h5i init
 # → h5i sidecar initialized at .git/.h5i
 ```
+
+---
+
+### h5i doctor
+
+```
+h5i doctor [--repair] [--export <DIR>] [--json]
+```
+
+Validate h5i's sidecar storage and refs for the current Git repository. Use it
+when a clone's `.git/.h5i/` metadata may be missing, stale, or inconsistent, or
+before exporting a recovery copy for debugging.
+
+**Options**
+
+| Option | Description |
+|--------|-------------|
+| `--repair` | Create missing sidecar directories and schema metadata. |
+| `--export <DIR>` | Export a recovery copy of `.git/.h5i` plus a refs manifest into `<DIR>`. |
+| `--json` | Output the raw doctor report as JSON for tooling instead of the pretty report. |
+
+```bash
+h5i doctor
+h5i doctor --repair
+h5i doctor --export /tmp/h5i-recovery --json
+```
+
+The command exits non-zero when the report is unhealthy.
 
 ---
 
