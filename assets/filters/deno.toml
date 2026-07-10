@@ -1,0 +1,81 @@
+[filters.deno]
+description = "Compact Deno output — keep failures, diagnostics, and summaries while dropping passing/progress noise"
+match_command = "^deno\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^Download ",
+  "^Check ",
+  "^running \\d+ tests? from ",
+  "^test .+ \\.\\.\\. ok(?: |$)",
+  "^ok \\| ",
+]
+truncate_lines_at = 240
+max_lines = 100
+on_empty = "deno: clean"
+
+[[tests.deno]]
+name = "drops passing test noise and keeps summary"
+input = """
+running 2 tests from ./math_test.ts
+test adds numbers ... ok (1ms)
+test subtracts numbers ... ok (0ms)
+ok | 2 passed | 0 failed (5ms)
+"""
+expected = "deno: clean"
+
+[[tests.deno]]
+name = "keeps failing test details and failed summary"
+input = """
+running 2 tests from ./math_test.ts
+test adds numbers ... ok (1ms)
+test subtracts numbers ... FAILED (3ms)
+
+ERRORS
+
+subtracts numbers => ./math_test.ts:8:6
+error: AssertionError: Values are not equal
+
+  [Diff] Actual / Expected
+
+-   1
++   2
+
+FAILURES
+
+subtracts numbers => ./math_test.ts:8:6
+
+FAILED | 1 passed | 1 failed (12ms)
+"""
+expected = """test subtracts numbers ... FAILED (3ms)
+ERRORS
+subtracts numbers => ./math_test.ts:8:6
+error: AssertionError: Values are not equal
+  [Diff] Actual / Expected
+-   1
++   2
+FAILURES
+subtracts numbers => ./math_test.ts:8:6
+FAILED | 1 passed | 1 failed (12ms)"""
+
+[[tests.deno]]
+name = "keeps lint diagnostics and strips check/download chatter"
+input = """
+Download https://deno.land/std/assert/mod.ts
+Check file:///repo/main.ts
+error[no-explicit-any]: `any` type is not allowed
+ --> /repo/main.ts:1:14
+  |
+1 | const value: any = 1;
+  |              ^^^
+
+Found 1 problem
+Checked 1 file
+"""
+expected = """error[no-explicit-any]: `any` type is not allowed
+ --> /repo/main.ts:1:14
+  |
+1 | const value: any = 1;
+  |              ^^^
+Found 1 problem
+Checked 1 file"""
