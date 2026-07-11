@@ -1,0 +1,66 @@
+[filters.playwright]
+description = "Compact Playwright test output — drop passing/progress noise while preserving failed tests, diagnostics, and totals"
+match_command = "(?:^|\\s)(?:playwright|@playwright/test)(?:\\s+test\\b|$)|^npx\\s+playwright\\s+test\\b|^pnpm\\s+exec\\s+playwright\\s+test\\b|^yarn\\s+playwright\\s+test\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^Running \\d+ tests? using \\d+ workers?",
+  "^\\s*✓\\s+\\d+ ",
+  "^\\s*ok\\s+\\d+ ",
+]
+max_lines = 80
+on_empty = "playwright: ok"
+
+[[tests.playwright]]
+name = "keeps failed test block and totals, drops passing cases"
+input = """
+Running 4 tests using 2 workers
+  ✓  1 tests/login.spec.ts:3:1 › login › happy path (120ms)
+  ✘  2 tests/cart.spec.ts:9:1 › cart › applies discount (2.1s)
+  ✓  3 tests/profile.spec.ts:5:1 › profile › renders (80ms)
+
+  1) tests/cart.spec.ts:9:1 › cart › applies discount ─────────────────────
+
+    Error: expect(received).toBe(expected)
+
+    Expected: 108
+    Received: 120
+
+    7 |   await page.goto('/cart')
+    8 |   const total = await page.textContent('[data-total]')
+  > 9 |   expect(total).toBe('108')
+      |                 ^
+
+  1 failed
+    tests/cart.spec.ts:9:1 › cart › applies discount
+  3 passed (4.2s)
+"""
+expected = """
+  ✘  2 tests/cart.spec.ts:9:1 › cart › applies discount (2.1s)
+  1) tests/cart.spec.ts:9:1 › cart › applies discount ─────────────────────
+    Error: expect(received).toBe(expected)
+    Expected: 108
+    Received: 120
+    7 |   await page.goto('/cart')
+    8 |   const total = await page.textContent('[data-total]')
+  > 9 |   expect(total).toBe('108')
+      |                 ^
+  1 failed
+    tests/cart.spec.ts:9:1 › cart › applies discount
+  3 passed (4.2s)
+"""
+
+[[tests.playwright]]
+name = "all-pass run keeps summary only"
+input = """
+Running 2 tests using 1 worker
+  ✓  1 tests/a.spec.ts:1:1 › a (42ms)
+  ✓  2 tests/b.spec.ts:1:1 › b (39ms)
+  2 passed (1.0s)
+"""
+expected = "  2 passed (1.0s)"
+
+[[tests.playwright]]
+name = "empty output is not success"
+input = ""
+expected = "playwright: ok"
