@@ -1,0 +1,61 @@
+[filters.prisma]
+description = "Compact Prisma CLI output — strip ANSI spinners, decorative boxes, and blanks while preserving migrations, generated client notices, and errors"
+match_command = "^(?:npx\\s+|pnpm\\s+(?:exec\\s+|dlx\\s+)?|yarn\\s+(?:dlx\\s+)?|bunx\\s+)?prisma(?:\\s|$)"
+strip_ansi = true
+replace = [
+  { pattern = "^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏✔✖?\\-\\|/\\\\]+\\s*", replacement = "" },
+]
+strip_lines_matching = [
+  "^\\s*$",
+  "^\\s*[╔╗╚╝║═╭╮╰╯│─]+.*$",
+  "^\\s*[│║].*[│║]\\s*$",
+  "^\\s*(?:[-\\|/\\\\]|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏])\\s+.*$",
+]
+truncate_lines_at = 220
+max_lines = 120
+on_empty = "prisma: no output"
+
+[[tests.prisma]]
+name = "keeps migration and generated client signal, drops spinners boxes and blanks"
+input = """\u001b[2K\u001b[1G⠋ Applying migration `20240712103000_add_users`
+
+╔════════════════════════════════════════════════════╗
+║  Update available 5.18.0 -> 6.0.0                 ║
+╚════════════════════════════════════════════════════╝
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20240712103000_add_users/
+    └─ migration.sql
+
+✔ Generated Prisma Client (v5.18.0) to ./node_modules/@prisma/client in 82ms
+"""
+expected = """
+Applying migration `20240712103000_add_users`
+The following migration(s) have been applied:
+migrations/
+  └─ 20240712103000_add_users/
+    └─ migration.sql
+Generated Prisma Client (v5.18.0) to ./node_modules/@prisma/client in 82ms
+"""
+
+[[tests.prisma]]
+name = "keeps prisma errors while stripping progress"
+input = """\u001b[2K\u001b[1G⠙ Introspecting based on datasource defined in prisma/schema.prisma
+
+Error: P1001: Can't reach database server at `localhost:5432`
+Please make sure your database server is running at `localhost:5432`.
+"""
+expected = """
+Introspecting based on datasource defined in prisma/schema.prisma
+Error: P1001: Can't reach database server at `localhost:5432`
+Please make sure your database server is running at `localhost:5432`.
+"""
+
+[[tests.prisma]]
+name = "empty output collapses to no-output marker"
+input = """
+
+\u001b[32m\u001b[0m
+"""
+expected = "prisma: no output"
